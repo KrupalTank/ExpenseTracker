@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
-import { Calendar, ChevronDown, ChevronUp, Edit, Trash2 } from 'lucide-react';
+import React, { useState } from "react";
+import { Calendar, ChevronDown, ChevronUp, Edit, Trash2 } from "lucide-react";
 
-export default function CurrentMonthExpenses({ currentMonthExpenses, onEdit, onDelete }) {
+export default function CurrentMonthExpenses({
+  currentMonthExpenses,
+  onEdit,
+  onDelete,
+  titleLabel,
+}) {
   const [expandedDates, setExpandedDates] = useState({});
 
-  // Group expenses by date (YYYY-MM-DD)
   const groupedByDate = currentMonthExpenses.reduce((acc, exp) => {
     const dateKey = exp.expense_date.substring(0, 10);
     if (!acc[dateKey]) {
@@ -19,7 +23,9 @@ export default function CurrentMonthExpenses({ currentMonthExpenses, onEdit, onD
     return acc;
   }, {});
 
-  const dateGroups = Object.values(groupedByDate).sort((a, b) => b.date.localeCompare(a.date));
+  const dateGroups = Object.values(groupedByDate).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
 
   const toggleExpand = (dateStr) => {
     setExpandedDates((prev) => ({
@@ -32,7 +38,7 @@ export default function CurrentMonthExpenses({ currentMonthExpenses, onEdit, onD
     <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
       <h3 className="text-sm font-bold text-slate-800 flex items-center space-x-2">
         <Calendar className="w-4 h-4 text-blue-600" />
-        <span>આ મહિનાના ખર્ચ (Current Month Expenses)</span>
+        <span>{titleLabel || "આ મહિનાના ખર્ચ (Current Month Expenses)"}</span>
       </h3>
 
       <div className="space-y-2">
@@ -43,17 +49,23 @@ export default function CurrentMonthExpenses({ currentMonthExpenses, onEdit, onD
         ) : (
           dateGroups.map((group) => {
             const isExpanded = !!expandedDates[group.date];
-            const titlesSummary = group.items.map((item) => item.title).join(', ');
+            const titlesSummary = group.items
+              .map((item) => item.title)
+              .join(", ");
 
             return (
-              <div key={group.date} className="border border-slate-200 rounded-lg overflow-hidden">
-                {/* Accordion Header */}
+              <div
+                key={group.date}
+                className="border border-slate-200 rounded-lg overflow-hidden"
+              >
                 <button
                   onClick={() => toggleExpand(group.date)}
                   className="w-full p-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition-colors"
                 >
                   <div className="pr-3 overflow-hidden">
-                    <p className="text-xs font-bold text-slate-900">{group.date}</p>
+                    <p className="text-xs font-bold text-slate-900">
+                      {group.date}
+                    </p>
                     <p className="text-xs text-slate-600 truncate mt-0.5">
                       {titlesSummary}
                     </p>
@@ -70,7 +82,6 @@ export default function CurrentMonthExpenses({ currentMonthExpenses, onEdit, onD
                   </div>
                 </button>
 
-                {/* Expanded Item List */}
                 {isExpanded && (
                   <div className="p-3 bg-white border-t border-slate-100 space-y-2">
                     {group.items.map((exp) => (
@@ -79,8 +90,17 @@ export default function CurrentMonthExpenses({ currentMonthExpenses, onEdit, onD
                         className="p-2.5 bg-slate-50 rounded-lg flex items-center justify-between text-xs border border-slate-100"
                       >
                         <div>
-                          <p className="font-semibold text-slate-800">{exp.title}</p>
-                          <p className="text-slate-500">{exp.category}</p>
+                          <p className="font-semibold text-slate-800">
+                            {exp.title}
+                          </p>
+                          <p className="text-slate-500">
+                            {exp.category}
+                            {exp.section_name && (
+                              <span className="ml-1.5 inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px] font-semibold">
+                                {exp.section_name}
+                              </span>
+                            )}
+                          </p>
                         </div>
                         <div className="flex items-center space-x-2">
                           <span className="font-bold text-slate-900">
